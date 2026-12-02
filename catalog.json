@@ -1,24 +1,5 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-02T17:14:37.606Z",
-  "savers": [
-    {
-      "id": "prova-ci",
-      "name": "Prova CI",
-      "summary": "Quattro luci colorate che si muovono piano dietro l'ora.",
-      "author": {
-        "name": "Michele Bilotta",
-        "github": "mbilo126"
-      },
-      "version": "1.0.0",
-      "bundleName": "ScreenISO-prova-ci",
-      "bundleIdentifier": "it.yellowtech.screeniso.community.prova-ci",
-      "archiveURL": "https://github.com/mbilo126/screeniso-savers/releases/download/prova-ci-v1.0.0/ScreenISO-prova-ci.zip",
-      "archiveSHA256": "9ef99493b3c206b4de53825ea0990eea70c129e1b3b21f1f92340840374dff73",
-      "previewURL": "https://github.com/mbilo126/screeniso-savers/releases/download/prova-ci-v1.0.0/prova-ci.mp4",
-      "posterTime": 4,
-      "publishedAt": "2026-12-02T17:14:02.854Z",
-      "updatedAt": "2026-12-02T17:14:02.854Z"
-    }
-  ]
+  "generatedAt": "2026-12-02T17:33:35.559Z",
+  "savers": []
 }
