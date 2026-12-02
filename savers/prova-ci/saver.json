@@ -1,0 +1,10 @@
+{
+  "name": "Prova CI",
+  "summary": "Quattro luci colorate che si muovono piano dietro l'ora.",
+  "author": {
+    "name": "Michele Bilotta",
+    "github": "mbilo126"
+  },
+  "version": "1.0.0",
+  "posterTime": 4
+}
