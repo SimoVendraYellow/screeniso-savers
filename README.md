@@ -93,18 +93,18 @@ make lint                    # shellcheck, Python, JSON, YAML
 
 ## Configurazione su GitHub
 
-Da fare una volta sul repository `mbilo126/screeniso-savers`:
+Impostata il 2 dicembre 2026 sul repository `mbilo126/screeniso-savers`, pubblico:
 
-- **Protezione di `main`**: pull request obbligatoria, almeno una approvazione, check obbligatorio `saver` (il job di `pr.yml`), branch aggiornato prima del merge, niente push diretti. Il branch `catalog` resta senza protezione: lo scrive `publish.yml` con il token del workflow.
-- **Actions, Workflow permissions**: `publish.yml` dichiara `contents: write`; se un criterio dell'account limita i token in sola lettura, va consentita la scrittura.
-- **Actions, fork pull request workflows**: lasciare l'approvazione richiesta per chi contribuisce la prima volta, così il codice di un fork sconosciuto non gira sul runner senza un clic.
+- **Protezione di `main`**: pull request obbligatoria con almeno un'approvazione (un nuovo push la annulla), check obbligatorio `saver` (il job di `pr.yml`) su un branch aggiornato rispetto a `main`, niente force push né cancellazione. Gli amministratori non sono vincolati: chi mantiene il repository può cambiare `tools/` o fare il merge delle proprie PR senza una seconda persona. Il branch `catalog` resta senza protezione: lo scrive `publish.yml` con il token del workflow.
+- **Actions, Workflow permissions**: `publish.yml` dichiara `contents: write` e il token del workflow può scrivere.
+- **Actions, fork pull request workflows**: chi contribuisce per la prima volta da un fork aspetta un'approvazione prima che il suo codice giri sul runner.
 - I colleghi possono essere aggiunti come collaboratori con permesso di scrittura, così aprono la PR da un branch del repository invece che da un fork. Un collaboratore può cambiare anche `tools/` in una PR: resta la review.
 
 ## Limiti noti
 
 - **Il filtro non è una sandbox.** Le regole intercettano le API pericolose note e i modi ovvi di nasconderle, ma un codice scritto per eluderle può riuscirci. Il controllo finale è la review di chi fa il merge.
-- **CPU sul runner.** Il tetto del 40% di un core è stato scelto senza una misura sui runner `macos-15` di GitHub: va rivisto dopo le prime PR. In locale il template usa lo 0,5% di un core.
-- **Workflow.** `pr.yml` e `publish.yml` non sono ancora stati eseguiti su GitHub: in locale sono stati provati `tools/pr_scope.py` (test su repository git temporanei) e `tools/publish.sh --dry-run`.
+- **CPU sul runner.** Sul runner `macos-15` di GitHub il template usa lo 0,66% di un core, con un picco dello 0,84% (finestra 1024x768, 20 secondi); in locale lo 0,5%. Il tetto del 40% è quindi molto largo: ferma solo i casi evidenti e si può abbassare dopo le prime PR vere.
+- **Workflow.** Provati su GitHub il 2 dicembre 2026 con due salvaschermi di prova. Il primo è stato accettato da `pr.yml`; dopo il merge `publish.yml` ha pubblicato la release e il catalogo, e ScreenISO l'ha installato e caricato. Il secondo, con una chiamata a `NSURLSession`, è stato rifiutato da `pr.yml` per l'uso della rete su entrambe le architetture, e la PR è rimasta bloccata. Entrambi sono stati poi rimossi. Non è ancora stata provata una PR da un fork.
 - **Harness.** Disegna con `renderInContext` di Core Animation, come gli harness di ScreenISO: non vede Metal, che per questo non è ammesso, né le animazioni implicite di Core Animation, che il template non usa.
 
 ## Licenza
