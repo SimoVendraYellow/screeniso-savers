@@ -1,0 +1,10 @@
+{
+  "name": "Fixture bad-category",
+  "summary": "Fixture of the self-test: must be rejected.",
+  "author": {
+    "name": "Self Test",
+    "github": "fixture-author"
+  },
+  "version": "1.0.0",
+  "posterTime": 2
+}

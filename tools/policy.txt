@@ -1,0 +1,136 @@
+# What a community saver may link, import and call. Read by tools/saverpolicy.py.
+#
+# A saver runs inside legacyScreenSaver, which can read the whole disk and reach the network. These rules keep a
+# saver to drawing: no network, no files outside its own images, no other processes, no dynamic lookup that would
+# hide a call from the rules below.
+#
+# Format: a [section] header, then one rule per line, "<regex> | <reason>". The reason is what a rejected saver
+# reads. Lines starting with # are comments.
+#   frameworks       allow: every install name from otool -L must fully match one rule
+#   symbols-allow    allow: every imported symbol that is not an ObjC class must fully match one rule
+#   symbols-deny     deny: wins over symbols-allow
+#   classes-deny     deny: ObjC classes the saver references or subclasses (full match on the class name)
+#   selectors-deny   deny: searched in every selector and method name of the binary
+#   strings-deny     deny: searched in the C strings of the binary, a hint that a lookup is built from text
+#   instructions-deny deny: searched in the disassembly, one line per instruction
+
+[frameworks]
+/System/Library/Frameworks/ScreenSaver\.framework/(Versions/A/)?ScreenSaver | ScreenSaver
+/System/Library/Frameworks/AppKit\.framework/(Versions/C/)?AppKit | AppKit
+/System/Library/Frameworks/QuartzCore\.framework/(Versions/A/)?QuartzCore | QuartzCore
+/System/Library/Frameworks/Foundation\.framework/(Versions/C/)?Foundation | Foundation
+/System/Library/Frameworks/CoreGraphics\.framework/(Versions/A/)?CoreGraphics | CoreGraphics
+/System/Library/Frameworks/CoreText\.framework/(Versions/A/)?CoreText | CoreText
+/System/Library/Frameworks/CoreFoundation\.framework/(Versions/A/)?CoreFoundation | CoreFoundation
+/usr/lib/libobjc\.A\.dylib | ObjC runtime
+/usr/lib/libSystem\.B\.dylib | libSystem
+
+[symbols-allow]
+_OBJC_(CLASS|METACLASS)_\$_.+ | ObjC classes, checked by classes-deny
+_OBJC_EHTYPE_\$_NSException | exceptions
+__objc_empty_(cache|vtable) | ObjC runtime
+_objc_msgSend(Super2)?(_stret|_fpret)? | ObjC message send
+_objc_(retain|release|autorelease|retainAutorelease|retainAutoreleaseReturnValue|autoreleaseReturnValue|retainAutoreleasedReturnValue|claimAutoreleasedReturnValue|unsafeClaimAutoreleasedReturnValue|retainBlock|storeStrong|storeWeak|initWeak|destroyWeak|loadWeak|loadWeakRetained|copyWeak|moveWeak) | ARC
+_objc_(retain|release)_x\d+ | ARC
+_objc_(alloc|alloc_init|allocWithZone|opt_new|opt_class|opt_self|opt_isKindOfClass|opt_respondsToSelector) | allocation
+_objc_(autoreleasePoolPush|autoreleasePoolPop) | autorelease pools
+_objc_(setProperty|setProperty_atomic|setProperty_nonatomic|setProperty_atomic_copy|setProperty_nonatomic_copy|getProperty|copyStruct) | properties
+_objc_(enumerationMutation|sync_enter|sync_exit) | fast enumeration and @synchronized
+_objc_(begin_catch|end_catch|exception_throw|exception_rethrow|terminate) | exceptions
+___objc_personality_v0 | exceptions
+__Unwind_Resume | exceptions
+__Block_(copy|release|object_assign|object_dispose) | blocks
+__NSConcrete(Stack|Global|Malloc)Block | blocks
+___CFConstantStringClassReference | string literals
+___NS(Array|Dictionary|Set|OrderedSet)0__(struct)? | empty collection literals
+___kCFBoolean(True|False) | CoreFoundation constants
+_NS.+ | Foundation and AppKit functions and constants, checked by symbols-deny
+_CF.+ | CoreFoundation, checked by symbols-deny
+_CG.+ | CoreGraphics, checked by symbols-deny
+_CT.+ | CoreText, checked by symbols-deny
+_CA.+ | QuartzCore
+_SS.+ | ScreenSaver helpers
+_k(CF|CG|CA|CT).+ | framework constants
+_dispatch_.+ | Grand Central Dispatch, checked by symbols-deny
+__dispatch_(main_q|source_type_timer|queue_attr_concurrent|data_destructor_free|data_destructor_munmap) | Grand Central Dispatch
+_os_log_(create|type_enabled) | logging
+__os_log_(impl|debug_impl|error_impl|fault_impl|default|disabled) | logging
+__os_signpost_emit_with_name_impl | signposts
+_os_signpost_(enabled|id_generate|id_make_with_pointer) | signposts
+___dso_handle | logging
+_(sin|cos|tan|asin|acos|atan|atan2|sinh|cosh|tanh|asinh|acosh|atanh|exp|exp2|expm1|log|log2|log10|log1p|pow|sqrt|cbrt|hypot|floor|ceil|round|lround|llround|rint|lrint|nearbyint|trunc|fmod|remainder|fabs|fmin|fmax|fdim|fma|copysign|modf|frexp|ldexp|erf|erfc|tgamma|lgamma)f? | math
+___(sincos|sincospi)f?_stret | math
+___(sin|cos|tan)pif? | math
+___exp10f? | math
+_(abs|labs|llabs|div|ldiv) | math
+_(memcpy|memmove|memset|memcmp|memchr|bzero|memset_pattern4|memset_pattern8|memset_pattern16) | memory
+_(malloc|calloc|realloc|free|malloc_size|qsort|qsort_r|bsearch|mergesort|heapsort) | memory
+_(strlen|strnlen|strcmp|strncmp|strcasecmp|strncasecmp|strchr|strrchr|strstr|strcpy|strncpy|strlcpy|strlcat|strcat|strncat|strdup|strndup|strtok_r|strtol|strtoul|strtoll|strtoull|strtod|strtof|atoi|atol|atof|toupper|tolower|isalpha|isdigit|isspace) | strings
+_(snprintf|vsnprintf|sprintf|vsprintf|printf|vprintf|fprintf|vfprintf|puts|fputs|putchar|fputc|fflush) | formatting and output to stdout or stderr
+___(stderrp|stdoutp) | output to stdout or stderr
+___(memcpy|memmove|memset|strcpy|strncpy|strcat|strncat|strlcpy|strlcat|snprintf|sprintf|vsnprintf|vsprintf)_chk | fortified string functions
+___(stack_chk_fail|stack_chk_guard|chkstk_darwin|assert_rtn|error|bzero) | compiler support
+_abort | assertions
+_(arc4random|arc4random_uniform|arc4random_buf|rand|srand|random|srandom|drand48|srand48|erand48) | random numbers
+_(time|gettimeofday|clock_gettime|clock_gettime_nsec_np|mach_absolute_time|mach_continuous_time|mach_timebase_info|localtime_r|gmtime_r|strftime|mktime|timegm|difftime|usleep|nanosleep) | time
+
+[symbols-deny]
+_NS(ClassFromString|SelectorFromString|ProtocolFromString) | dynamic lookup hides what the saver calls
+_NS(HomeDirectory|HomeDirectoryForUser|SearchPathForDirectoriesInDomains|TemporaryDirectory|UserName|FullUserName|OpenStepRootDirectory) | the saver has no use for user folders and names
+_NS(AddressOfSymbol|LookupSymbol.*|LookupAndBindSymbol.*|LinkModule|CreateObjectFileImage.*|IsSymbolNameDefined.*) | dynamic loading
+_NS(PerformService|UpdateDynamicServices|SetShowsServicesMenuItem) | services talk to other apps
+_CF(Bundle|PlugIn).* | dynamic loading
+_CF(ReadStream|WriteStream|Stream|Socket|Host|NetService|HTTP|FTP|Network|Proxy).* | network
+_CFURL(CreateDataAndPropertiesFromResource|WriteDataAndPropertiesToResource|CopyResourceProperty|CopyResourcePropertiesForKeys|ResourceIsReachable|StartAccessingSecurityScopedResource|CreateBookmark|CreateByResolvingBookmark|Enumerator).* | file access
+_CF(Preferences|MessagePort|MachPort|UserNotification|NotificationCenterGetDistributedCenter|NotificationCenterPostNotification|CopyHomeDirectoryURL|PropertyListCreateWithStream|PropertyListWrite).* | other processes, preferences of other apps or files
+_CG\w*(WithURL|WithFilename|ToURL)\w* | file access
+_CG(ImageDestination|PDFDocument|PDFContextCreateWithURL).* | file access
+_CG(WindowList|DisplayCreateImage|DisplayStream|Session|Preflight|Request|Event|Shield|DisplayCapture|AssociateMouse|WarpMouse|Post).* | screen capture, input events and session state
+_CT\w*(URL|URLs)\w* | file access
+_dispatch_(io_.*|read|write|source_create) | file and socket access through dispatch
+
+[classes-deny]
+NS(FileManager|FileHandle|FileWrapper|FileCoordinator|FilePresenter|FileVersion|FileProvider.*|DirectoryEnumerator|FileAccessIntent) | file access
+NS(InputStream|OutputStream|Stream|Pipe) | files, pipes and sockets
+NS(URLSession.*|URLConnection|URLDownload|URLRequest|MutableURLRequest|URLCache|URLCredential.*|URLProtocol|HTTPCookie.*|HTTPURLResponse|URLResponse) | network
+NS(NetService.*|Host|Socket.*|Stream.*) | network
+NS(XPC.*|Connection|.*Port|PortNameServer|MachBootstrapServer|SocketPortNameServer|DistantObject.*|DistributedLock) | other processes
+NS(Task|AppleScript|AppleEvent.*|UserScriptTask|UserUnixTask|UserAppleScriptTask|UserAutomatorTask|Script.*) | other processes and scripts
+NS(Workspace|RunningApplication|SharingService.*|ServiceProvider.*|OpenPanel|SavePanel|Document.*|SpellChecker) | other apps and files
+NS(Pasteboard|PasteboardItem|DraggingItem|FilePromise.*) | clipboard and drag and drop
+NS(MetadataQuery.*|Metadata.*|UbiquitousKeyValueStore|XMLParser|XMLDocument|XMLDTD) | files and iCloud
+NS(Sound|SpeechSynthesizer|SpeechRecognizer) | sound
+NS(Bundle.*Resource.*Request) | on-demand resources
+
+[selectors-deny]
+(?i)contentsof(file|url|mappedfile) | reads a file or a URL
+(?i)(with|from|to|by)file: | reads or writes a file
+(?i)(from|to)url: | reads or writes a URL
+(?i)writeto(file|url) | writes a file
+(?i)byreferencing(file|url) | reads a file
+(?i)html | can load remote content
+^initWith(URL|Path): | opens a file or a URL
+^bundleWith(Path|URL|Identifier): | loads another bundle
+^(classNamed:|principalClass|allBundles|allFrameworks|loadAndReturnError:|preflightAndReturnError:|load|unload)$ | dynamic loading and lookup
+^(resourceDataUsingCache:|loadResourceDataNotifyingClient:usingCache:|checkResourceIsReachableAndReturnError:|getResourceValue:forKey:error:|resourceValuesForKeys:error:|startAccessingSecurityScopedResource|bookmarkData.*|URLByResolvingBookmarkData.*) | file and URL access
+^(environment|arguments|hostName|userName|fullUserName)$ | process and user details
+^(persistentDomainForName:|setPersistentDomain:forName:|initWithSuiteName:|addSuiteNamed:|removeSuiteNamed:) | preferences of other apps
+^postNotification | posts notifications to other processes
+^add(Global|Local)MonitorForEventsMatchingMask:handler:$ | watches the keyboard and the mouse
+^(keyDown:|keyUp:|flagsChanged:|insertText:|insertText:replacementRange:|interpretKeyEvents:|performKeyEquivalent:) | reads the keyboard
+^(openURL:|openURLs:.*|openFile:.*|launchApplication.*) | opens other apps
+
+[strings-deny]
+(?i)(^|/)\.(ssh|aws|gnupg|kube|docker|netrc|npmrc|pypirc|gitconfig|zsh_history|bash_history)\b | path of user secrets
+(?i)(^|/)\.env\b | path of user secrets
+(?i)id_(rsa|ed25519|ecdsa) | path of user secrets
+(?i)library/(keychains|cookies|mail|messages|safari|application support/google) | path of user data
+(?i)^/(users|private|etc|var)/ | absolute path outside the bundle
+(?i)\.claude/ | Claude Code data
+(?i)^(NSFileManager|NSFileHandle|NSURLSession|NSURLConnection|NSTask|NSWorkspace|NSPasteboard|NSAppleScript|NSProcessInfo)$ | class name as text, used for dynamic lookup
+(?i)contentsof(file|url) | selector as text, used for dynamic lookup
+
+[instructions-deny]
+\tsvc\t | system call without libSystem
+\t(syscall|sysenter)\b | system call without libSystem
+\tint\t\$0x80 | system call without libSystem

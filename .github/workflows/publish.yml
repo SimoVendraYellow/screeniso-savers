@@ -1,0 +1,33 @@
+# After a merge on main: releases every saver whose version has no release yet and updates catalog.json on the
+# `catalog` branch, the file ScreenISO reads. Runs the tools of main, which went through review.
+name: publish
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install ffmpeg
+        run: brew install ffmpeg
+
+      - name: Release new versions and update the catalog
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: tools/publish.sh

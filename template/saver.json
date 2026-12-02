@@ -1,0 +1,10 @@
+{
+  "name": "__NAME__",
+  "summary": "Quattro luci colorate che si muovono piano dietro l'ora.",
+  "author": {
+    "name": "__AUTHOR_NAME__",
+    "github": "__AUTHOR_GITHUB__"
+  },
+  "version": "1.0.0",
+  "posterTime": 4
+}

@@ -1,0 +1,83 @@
+# Checks every pull request before review. The rules (tools/) come from the base branch, never from the pull
+# request, so a pull request cannot loosen its own checks. Runs on `pull_request`, not `pull_request_target`: the
+# code of a fork runs with a read-only token and no secrets.
+name: pr
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  saver:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: Rules from main
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+
+      - name: Pull request
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: pr
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Scope, author and version
+        id: scope
+        shell: bash
+        env:
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          ASSOCIATION: ${{ github.event.pull_request.author_association }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python3 -I base/tools/pr_scope.py --repo-dir pr --base "$BASE_SHA" --head "$HEAD_SHA" \
+            --author "$PR_AUTHOR" --association "$ASSOCIATION" --output "$GITHUB_OUTPUT"
+
+      - name: Install ffmpeg
+        if: steps.scope.outputs.slugs != ''
+        run: brew install ffmpeg
+
+      - name: Check, harness, preview and CPU
+        if: steps.scope.outputs.slugs != ''
+        shell: bash
+        env:
+          SLUGS: ${{ steps.scope.outputs.slugs }}
+          # Runners are slower than a Mac on a desk: the ceiling only stops savers that are clearly too heavy.
+          MAX_CPU: "40"
+        run: |
+          mkdir -p out
+          for slug in $SLUGS; do
+            base/tools/preview.sh "pr/savers/$slug" "out/$slug" --soak 20 --max-cpu "$MAX_CPU" 2>&1 \
+              | tee "out/$slug.log"
+            {
+              echo "### $slug"
+              echo
+              echo '```'
+              grep -E '^(ok|FAIL) |^cpu overall|^preview video|^check passed' "out/$slug.log" || true
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      - name: Renders and preview video
+        if: always() && steps.scope.outputs.slugs != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview
+          path: |
+            out/*/renders/*.png
+            out/*/*.mp4
+            out/*.log
+          if-no-files-found: warn
