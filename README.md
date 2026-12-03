@@ -96,6 +96,7 @@ make lint                    # shellcheck, Python, JSON, YAML
 Impostata il 2 dicembre 2026 sul repository `mbilo126/screeniso-savers`, pubblico:
 
 - **Protezione di `main`**: pull request obbligatoria con almeno un'approvazione (un nuovo push la annulla), check obbligatorio `saver` (il job di `pr.yml`) su un branch aggiornato rispetto a `main`, niente force push né cancellazione. Gli amministratori non sono vincolati: chi mantiene il repository può cambiare `tools/` o fare il merge delle proprie PR senza una seconda persona. Il branch `catalog` resta senza protezione: lo scrive `publish.yml` con il token del workflow.
+- **Review**: `.github/CODEOWNERS` assegna ogni pull request a `@mbilo126`, che riceve la richiesta di review anche per mail.
 - **Actions, Workflow permissions**: `publish.yml` dichiara `contents: write` e il token del workflow può scrivere.
 - **Actions, fork pull request workflows**: chi contribuisce per la prima volta da un fork aspetta un'approvazione prima che il suo codice giri sul runner.
 - I colleghi possono essere aggiunti come collaboratori con permesso di scrittura, così aprono la PR da un branch del repository invece che da un fork. Un collaboratore può cambiare anche `tools/` in una PR: resta la review.
