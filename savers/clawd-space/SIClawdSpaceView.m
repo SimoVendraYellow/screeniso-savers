@@ -22,11 +22,11 @@ static const CGFloat kSatelliteY = -60.0;
 static const CGFloat kSatelliteWidth = 2812.0;
 static const CGFloat kSatelliteHeight = 2280.0;
 
-// Bounding box of the gold mirror inside satellite.jpg, for the glint that sweeps across it once per loop.
-static const CGFloat kGoldMinX = 985.0;
-static const CGFloat kGoldMinY = 278.0;
-static const CGFloat kGoldMaxX = 2203.0;
-static const CGFloat kGoldMaxY = 2043.0;
+// Bounding box of the mirror (the Yellow Tech badge) inside satellite.jpg, for the glint that sweeps it once per loop.
+static const CGFloat kGoldMinX = 1050.0;
+static const CGFloat kGoldMinY = 276.0;
+static const CGFloat kGoldMaxX = 2069.0;
+static const CGFloat kGoldMaxY = 1507.0;
 static const CGFloat kGlintStart = 3.2;
 static const CGFloat kGlintLength = 2.6;
 enum { kGlintBandCount = 3 };
