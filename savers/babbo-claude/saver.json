@@ -1,0 +1,10 @@
+{
+  "name": "Babbo Claude",
+  "summary": "Claude fa Babbo Natale e guida la slitta nella notte di neve, trainata dalle renne ChatGPT, Gemini, Grok, Qwen e DeepSeek.",
+  "author": {
+    "name": "Niccolò Asti",
+    "github": "niccoloasti"
+  },
+  "version": "1.0.0",
+  "posterTime": 4
+}
