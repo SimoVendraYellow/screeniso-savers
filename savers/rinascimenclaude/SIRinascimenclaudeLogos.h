@@ -15,4 +15,9 @@ typedef NS_ENUM(NSInteger, SIRinascimenclaudeLogo) {
 CGMutablePathRef SIRinascimenclaudeCreateLogoPath(SIRinascimenclaudeLogo logo, CGAffineTransform transform)
     CF_RETURNS_RETAINED;
 
+// The outline as a closed polyline, each curve split into `steps` segments. Writes at most `capacity` points to `points`
+// (which may be NULL) and returns how many the whole outline has.
+NSInteger SIRinascimenclaudeFlattenLogo(SIRinascimenclaudeLogo logo, NSInteger steps, CGPoint *_Nullable points,
+                                        NSInteger capacity);
+
 NS_ASSUME_NONNULL_END

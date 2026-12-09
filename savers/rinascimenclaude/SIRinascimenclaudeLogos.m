@@ -120,3 +120,67 @@ CGMutablePathRef SIRinascimenclaudeCreateLogoPath(SIRinascimenclaudeLogo logo, C
     }
     return CGPathCreateMutable();
 }
+
+static void Emit(CGPoint point, CGPoint *points, NSInteger capacity, NSInteger *written) {
+    if (points != NULL && *written < capacity) {
+        points[*written] = point;
+    }
+    *written += 1;
+}
+
+static NSInteger Flatten(const CGFloat *commands, size_t count, NSInteger steps, CGPoint *points, NSInteger capacity) {
+    NSInteger written = 0;
+    CGPoint first = CGPointZero;
+    CGPoint current = CGPointZero;
+    size_t i = 0;
+    while (i < count) {
+        NSInteger command = (NSInteger)commands[i];
+        i += 1;
+        if (command == 0 && i + 2 <= count) {
+            current = CGPointMake(commands[i], commands[i + 1]);
+            first = current;
+            Emit(current, points, capacity, &written);
+            i += 2;
+        } else if (command == 1 && i + 2 <= count) {
+            current = CGPointMake(commands[i], commands[i + 1]);
+            Emit(current, points, capacity, &written);
+            i += 2;
+        } else if (command == 2 && i + 6 <= count) {
+            CGPoint c1 = CGPointMake(commands[i], commands[i + 1]);
+            CGPoint c2 = CGPointMake(commands[i + 2], commands[i + 3]);
+            CGPoint end = CGPointMake(commands[i + 4], commands[i + 5]);
+            for (NSInteger k = 1; k <= steps; k++) {
+                CGFloat t = (CGFloat)k / steps;
+                CGFloat u = 1.0 - t;
+                CGFloat a = u * u * u;
+                CGFloat b = 3.0 * u * u * t;
+                CGFloat c = 3.0 * u * t * t;
+                CGFloat d = t * t * t;
+                Emit(CGPointMake(a * current.x + b * c1.x + c * c2.x + d * end.x,
+                                 a * current.y + b * c1.y + c * c2.y + d * end.y),
+                     points, capacity, &written);
+            }
+            current = end;
+            i += 6;
+        } else {
+            if (current.x != first.x || current.y != first.y) {
+                Emit(first, points, capacity, &written);
+            }
+            current = first;
+        }
+    }
+    return written;
+}
+
+NSInteger SIRinascimenclaudeFlattenLogo(SIRinascimenclaudeLogo logo, NSInteger steps, CGPoint *points,
+                                        NSInteger capacity) {
+    switch (logo) {
+        case SIRinascimenclaudeLogoRosette:
+            return Flatten(kBadgePath, sizeof(kBadgePath) / sizeof(kBadgePath[0]), steps, points, capacity);
+        case SIRinascimenclaudeLogoStar:
+            return Flatten(kStarPath, sizeof(kStarPath) / sizeof(kStarPath[0]), steps, points, capacity);
+        case SIRinascimenclaudeLogoSpark:
+            return Flatten(kSparkPath, sizeof(kSparkPath) / sizeof(kSparkPath[0]), steps, points, capacity);
+    }
+    return 0;
+}
